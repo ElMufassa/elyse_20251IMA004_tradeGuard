@@ -88,7 +88,7 @@ innovation/             dashboard documentation and screenshots
 - **Diagram PDF:** [business_process_diagram.pdf](docs/business_process/business_process_diagram.pdf)
 - **Explanation:** [business_process_explanation.pdf](docs/business_process/business_process_explanation.pdf)
 
-- ## Phase II – Data Sourcing and Normalization
+## Phase II – Data Sourcing and Normalization
 
 - **Dataset:** EUR/USD hourly prices (93,084 rows) and news articles (1,133 rows) from Kaggle, licence GNU AGPL v3
 - **Raw data:** [data/raw/](data/raw/) (unedited)
