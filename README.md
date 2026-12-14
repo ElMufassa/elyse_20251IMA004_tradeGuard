@@ -97,3 +97,13 @@ innovation/             dashboard documentation and screenshots
 - **Logical ERD:** [docs/design/erd.png](docs/design/erd.png)
 - **Data dictionary:** [docs/design/data_dictionary.md](docs/design/data_dictionary.md)
 - **Result:** six 3NF tables: CURRENCY_PAIR, TIMEFRAME, PRICE_BAR, BAR_QUOTE, NEWS_ARTICLE, PHOTO_CREDIT
+
+## Phase III – Database (PDB) Creation
+
+- **PDB name:** gi_20251ima004_elyse_trade_db (Oracle AI Database 26ai Free)
+- **Admin user:** elyse_admin (DBA role)
+- **Tablespaces:** tradeguard_data (100M, max 1G), tradeguard_idx (50M, max 500M), tradeguard_temp (50M, max 500M)
+- **Scripts:** [database/setup/](database/setup/)
+- **Screenshots:** [screenshots/](screenshots/)
+- **EM Express:** not available on this version (port 5504 answers "Not Implemented"), so SQL Developer's DBA panel was used instead
+- **Archive log mode:** NOARCHIVELOG (a CDB-level setting; the steps to enable it are in 04_archive_log.sql)
