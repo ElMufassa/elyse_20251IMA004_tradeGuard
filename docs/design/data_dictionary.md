@@ -93,10 +93,10 @@ Prices use five decimals because EUR/USD is quoted to five decimals. NUMBER is e
 
 | Rule | Oracle support | What happens when the parent changes | When and why to apply it |
 |---|---|---|---|
-| ON DELETE CASCADE | Supported | **[WRITE IN YOUR OWN WORDS]** | **[WRITE IN YOUR OWN WORDS]** |
-| ON DELETE SET NULL | Supported (the FK column must be nullable) | **[WRITE IN YOUR OWN WORDS]** | **[WRITE IN YOUR OWN WORDS]** |
-| NO ACTION / RESTRICT | NO ACTION is the default when no clause is written. The RESTRICT keyword does not exist in Oracle | **[WRITE IN YOUR OWN WORDS]** | **[WRITE IN YOUR OWN WORDS]** |
-| ON UPDATE CASCADE | Not supported in Oracle (exists in MySQL, PostgreSQL, SQL Server) | **[WRITE IN YOUR OWN WORDS]** | **[WRITE IN YOUR OWN WORDS]** |
+| ON DELETE CASCADE | Supported | When you delete a parent record, the database automatically deletes all child records that reference it. | We use it because the quotes are dependent records. Deleting their parent price bar should automatically remove them to avoid orphaned records. |
+| ON DELETE SET NULL | Supported (the FK column must be nullable) | If a strategy is deleted, historical trades remain, but their `strategy_id` becomes NULL. | We use it because the strategy is optional historical information. Deleting the strategy should not destroy the trade record. |
+| NO ACTION / RESTRICT | NO ACTION is the default when no clause is written. The RESTRICT keyword does not exist in Oracle | If an account has existing trades, deleting that account is rejected. | This protects financial history. |
+| ON UPDATE CASCADE | Not supported in Oracle (exists in MySQL, PostgreSQL, SQL Server) | When you change a parent table's primary key, the database automatically updates the corresponding foreign keys in its child tables. | TradeGuard uses stable primary keys, so updating them is normally unnecessary. If a key change is required, we handle the related updates in a controlled transaction. |
 
 ### Foreign-key decision table
 
