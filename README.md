@@ -9,7 +9,7 @@
 | **Course** | INSY 8311 - Database Development with PL/SQL |
 | **Instructor** | Eric Maniraguha |
 | **University** | Adventist University of Central Africa (AUCA) |
-| **Completed phases** | 0 to IV |
+| **Completed phases** | 0 to V |
 
 ## Problem statement
 Retail forex trading carries a high risk of loss. Hayley and Marsh (2016) studied almost 100,000 retail FX traders and found that most make losses on average, even experienced ones. Moeeni and Tayebi (2018) list failure to manage risk and lack of discipline among the main reasons traders fail. Many individual traders record trades in notebooks or spreadsheets that enforce no rules, so oversized positions, trades without a stop-loss and trading after heavy losses go unnoticed until the account is damaged.
@@ -37,29 +37,27 @@ TradeGuard is an Oracle database with PL/SQL business logic that works as a trad
 ## Innovation
 **Option:** Analytics dashboard. **Tool:** Power BI connected live to the Oracle database. It shows win rate, net profit, maximum drawdown, profit by currency pair and month, and rejected trades by rule, with filters. Business rules stay in PL/SQL; Power BI only reads the data. Documentation and screenshots will be in `innovation/`.
 
-## Planned tables (3NF)
+## Tables (3NF)
 | Table | Purpose |
 |---|---|
-| TRADER | Pseudonymous trader profile |
-| TRADING_ACCOUNT | Account balance, status and owner |
-| CURRENCY_PAIR | Pair code, pip size, pip value |
-| PRICE_BAR | Hourly open/high/low/close per pair |
-| STRATEGY | Named trading strategy |
-| TRADE | Each trade: side, lots, entry, stop-loss, take-profit, exit, result |
-| RISK_RULE | Per-account limits: max risk %, daily loss limit |
-| AUDIT_LOG | Who did what, when, and whether it was allowed |
+| CURRENCY_PAIR, TIMEFRAME | The pair (EUR/USD) and the length of a bar (one hour) |
+| PRICE_BAR, BAR_QUOTE | Real hourly prices, with a BID and an ASK row per bar |
+| NEWS_ARTICLE, PHOTO_CREDIT | News articles and the agency of their photo |
+| PAIR_SPEC | Pip size and contract size of a pair |
+| TRADER, TRADING_ACCOUNT | Pseudonymous traders and their accounts |
+| RISK_RULE | Limits of each account: maximum risk per trade and maximum daily loss |
+| STRATEGY, TRADE | Why and how each trade was made, and its result |
+| HOLIDAYS, AUDIT_LOG | Planned for Phase VI |
 
-Relationships: a trader has many accounts; an account has many trades and one set of risk rules; each trade belongs to one currency pair and one strategy; each currency pair has many price bars; each audit record refers to a trade.
-
-## Planned PL/SQL features
+## PL/SQL features
 | Feature | Where it is used |
 |---|---|
-| Procedures | `open_trade` and `close_trade` record trades and update the account balance |
-| Functions | `calc_position_size`, `calc_pips`, `get_win_rate`, `calc_max_drawdown` |
-| Cursors | Explicit cursor for the monthly performance report; cursor FOR loop to flag accounts that hit the daily loss limit |
-| Packages | `trade_pkg`, `risk_pkg`, `report_pkg` |
+| Procedures | `pr_open_trade` and `pr_close_trade` record trades and update the balance; `pr_monthly_report`; `pr_suspend_risky_accounts` |
+| Functions | `fn_calc_position_size`, `fn_calc_pips`, `fn_get_win_rate`, `fn_is_market_open`, `fn_get_account_id` |
+| Cursors | Explicit cursor for the monthly report; BULK COLLECT and FORALL to suspend accounts that reach the daily loss limit |
+| Package | `risk_pkg` groups the risk rules |
 | Exceptions | Custom errors: no stop-loss, risk too high, daily loss limit reached, market closed |
-| Triggers | BEFORE INSERT on TRADE blocks trades without a stop-loss or above the risk limit; AFTER INSERT/UPDATE/DELETE writes to AUDIT_LOG |
+| Triggers (Phase VI) | BEFORE INSERT on TRADE blocks trades without a stop-loss or above the risk limit; AFTER INSERT/UPDATE/DELETE writes to AUDIT_LOG |
 | Restriction rule | No new trades while the forex market is closed at the weekend |
 
 ## Repository structure
@@ -72,9 +70,11 @@ docs/presentation/      slides
 docs/business_process/  Phase I diagram and explanation (PDF)
 docs/design/            normalization, ERD (picture and draw.io source) and data dictionary
 database/setup/         Phase III scripts: PDB, user, tablespaces
-database/ddl/           Phase IV scripts 01-04: tables, constraints, indexes, views
-database/dml/           Phase IV scripts 05-07: staging, cleaning, loading
+database/ddl/           scripts 01-04 (Phase IV) and 11 (trading tables, Phase V)
+database/dml/           scripts 05-07 (Phase IV) and 12 (demonstration trades, Phase V)
 database/tests/         Phase IV scripts 08-10: constraint, cascade and validation tests
+plsql/                  Phase V: functions, procedures, package, analytics
+tests/                  Phase V test scripts
 queries/                test queries and execution plan demo
 screenshots/            evidence for each phase
 innovation/             dashboard documentation and screenshots
@@ -146,3 +146,12 @@ innovation/             dashboard documentation and screenshots
 | Constraints | 53, all ENABLED and VALIDATED |
 | Cleaning | 36,764 price rows rounded, 83 titles corrected, 0 duplicates |
 | Query for one day, before and after the index | Cost 109 to 2 |
+
+## Phase V – PL/SQL Development
+
+- **Design answers, run order, error codes and test results:** [plsql/README.md](plsql/README.md)
+- **Code:** [functions](plsql/functions/) (5), [procedures](plsql/procedures/) (4), [package](plsql/packages/) (1), [window-function queries](plsql/analytics/) (5)
+- **Tests:** [tests/](tests/), 72 tests, all passed
+- **Screenshots:** [screenshots/](screenshots/) (files starting with `phase5_`)
+
+Before the PL/SQL code, run [11_trading_tables.sql](database/ddl/11_trading_tables.sql) and [12_trading_data.sql](database/dml/12_trading_data.sql). The 403 trades are generated from the real price bars; they are not the trades of real people.
