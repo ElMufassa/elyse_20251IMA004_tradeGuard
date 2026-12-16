@@ -48,3 +48,23 @@ Tests run on 16 December 2026 print the PDB name, user and time in the output. E
 | phase4_test_queries_4.png | The three views |
 | phase4_index_plan_before.png | Plan before the index: full scan, cost 109 |
 | phase4_index_plan_after.png | Plan after the index: range scan, cost 2 |
+
+## Phase V
+
+| File | What it shows |
+|---|---|
+| phase5_trading_tables.png | 11: 6 trading tables, 57 constraints ENABLED and VALIDATED |
+| phase5_trading_data_1.png | 12: 403 trades created, result per account |
+| phase5_trading_data_2.png | 12: four checks, all 0 |
+| phase5_risk_pkg_compiled.png | RISK_PKG: specification and body VALID |
+| phase5_test_functions_1.png | Functions: 28 tests passed |
+| phase5_test_functions_2.png | Functions: all VALID, PDB name |
+| phase5_test_open_close_1.png | Open and close: 31 tests passed, rollback proof |
+| phase5_test_open_close_2.png | Open and close: example message, objects VALID, PDB name |
+| phase5_test_report_suspend_1.png | Report and suspension: 13 tests passed |
+| phase5_test_report_suspend_2.png | Report and suspension: all 11 objects VALID, PDB name |
+| phase5_analytics_1_account_ranking.png | RANK |
+| phase5_analytics_2_monthly_change.png | LAG |
+| phase5_analytics_3_max_drawdown.png | Running SUM and MAX |
+| phase5_analytics_4_strategy_comparison.png | RANK and RATIO_TO_REPORT |
+| phase5_analytics_5_losing_streak.png | ROW_NUMBER |
