@@ -152,6 +152,8 @@ PHOTO_CREDIT
 
 NEWS_ARTICLE (credit_id may be empty when there is no photo credit)
 
+The article_id values shown are examples. Oracle generates the real values when the data is loaded, so they do not follow the raw row number.
+
 | article_id | pair_id | credit_id | publish_date | title | photo_caption | body_text |
 |---|---|---|---|---|---|---|
 | 1 | 1 | 1 | 2019-01-18 | Forex - U.S. Dollar Rises as Consumer Optimism Falls | (none) | Investing.com - The greenback picked up steam on Friday… |
@@ -190,7 +192,7 @@ News dates have no time of day, so an article cannot be linked to a single bar; 
 | hour | (implied) one hour | TIMEFRAME | Create one row |
 | news | (blank header column) | Dropped | Row counter only; replaced by article_id |
 | news | Date | NEWS_ARTICLE.publish_date | Text to DATE |
-| news | Title | NEWS_ARTICLE.title | Trim; 7 duplicate titles are kept because they are different days |
+| news | Title | NEWS_ARTICLE.title | Trim; merge "Forex- " into "Forex - " (83 titles). Repeated titles are kept because the articles have different text, also when the date is the same (2 cases after cleaning) |
 | news | Article, first line "© Agency." | PHOTO_CREDIT.agency_name | Extract the agency name; 146 articles have none |
 | news | Article, rest of the first line | NEWS_ARTICLE.photo_caption | Extract the caption; empty when the line is only the agency |
 | news | Article, remaining lines | NEWS_ARTICLE.body_text | Keep as large text (up to 5,176 characters, line breaks, non-ASCII characters) |
