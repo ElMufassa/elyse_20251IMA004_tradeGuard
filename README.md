@@ -4,10 +4,12 @@
 |---|---|
 | **Student** | MUGISHA Elyse |
 | **Student ID** | 20251IMA004 |
+| **Group** | I |
+| **PDB name** | gi_20251ima004_elyse_trade_db |
 | **Course** | INSY 8311 - Database Development with PL/SQL |
 | **Instructor** | Eric Maniraguha |
 | **University** | Adventist University of Central Africa (AUCA) |
-| **Capstone phase** | Phase 0 - Research, Data Source and Project Proposal |
+| **Completed phases** | 0 to IV |
 
 ## Problem statement
 Retail forex trading carries a high risk of loss. Hayley and Marsh (2016) studied almost 100,000 retail FX traders and found that most make losses on average, even experienced ones. Moeeni and Tayebi (2018) list failure to manage risk and lack of discipline among the main reasons traders fail. Many individual traders record trades in notebooks or spreadsheets that enforce no rules, so oversized positions, trades without a stop-loss and trading after heavy losses go unnoticed until the account is damaged.
@@ -68,7 +70,13 @@ docs/research/          research_log.md
 docs/proposal/          proposal (Word)
 docs/presentation/      slides
 docs/business_process/  Phase I diagram and explanation (PDF)
-docs/design/            Phase II normalization, ERD and data dictionary
+docs/design/            normalization, ERD (picture and draw.io source) and data dictionary
+database/setup/         Phase III scripts: PDB, user, tablespaces
+database/ddl/           Phase IV scripts 01-04: tables, constraints, indexes, views
+database/dml/           Phase IV scripts 05-07: staging, cleaning, loading
+database/tests/         Phase IV scripts 08-10: constraint, cascade and validation tests
+queries/                test queries and execution plan demo
+screenshots/            evidence for each phase
 innovation/             dashboard documentation and screenshots
 ```
 
@@ -107,3 +115,34 @@ innovation/             dashboard documentation and screenshots
 - **Screenshots:** [screenshots/](screenshots/)
 - **EM Express:** not available on this version (port 5504 answers "Not Implemented"), so SQL Developer's DBA panel was used instead
 - **Archive log mode:** NOARCHIVELOG (a CDB-level setting; the steps to enable it are in 04_archive_log.sql)
+
+## Phase IV – Tables, Data Loading and Validation
+
+- **ERD:** [docs/design/erd.png](docs/design/erd.png) (editable source: [erd.drawio](docs/design/erd.drawio))
+- **Data dictionary:** [docs/design/data_dictionary.md](docs/design/data_dictionary.md), with the reasons for each table, column, delete rule and index
+- **Screenshots:** [screenshots/](screenshots/) (files starting with `phase4_`)
+
+**How to run** (as `elyse_admin` inside the PDB, in SQL Developer, with F5):
+
+| Step | Script | What it does |
+|---|---|---|
+| 1 | [ddl/01_create_tables.sql](database/ddl/01_create_tables.sql) | Creates the six tables |
+| 2 | [ddl/02_constraints.sql](database/ddl/02_constraints.sql) | Adds the named constraints |
+| 3 | [dml/05_staging_load.sql](database/dml/05_staging_load.sql) | Creates the staging tables. Then import the two CSV files with the Import Data wizard (steps are in the script) |
+| 4 | [dml/06_clean.sql](database/dml/06_clean.sql) | Cleans the staging data and prints the rows changed |
+| 5 | [dml/07_load_tables.sql](database/dml/07_load_tables.sql) | Loads the six tables, parents first |
+| 6 | [ddl/03_indexes.sql](database/ddl/03_indexes.sql) | Creates the indexes |
+| 7 | [ddl/04_views.sql](database/ddl/04_views.sql) | Creates the three views |
+| 8 | [tests/08, 09, 10](database/tests/) | Constraint tests, delete rule tests, validation |
+| 9 | [queries/](queries/) | Test queries and the execution plan before and after an index |
+
+**Results**
+
+| Check | Result |
+|---|---|
+| Rows loaded | PRICE_BAR 93,084, BAR_QUOTE 186,168, NEWS_ARTICLE 1,133 |
+| Difference between staging and tables | 0 |
+| Orphan rows | 0 |
+| Constraints | 53, all ENABLED and VALIDATED |
+| Cleaning | 36,764 price rows rounded, 83 titles corrected, 0 duplicates |
+| Query for one day, before and after the index | Cost 109 to 2 |
