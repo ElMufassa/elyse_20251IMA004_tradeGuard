@@ -1,0 +1,196 @@
+
+TKPROF: Release 23.0.0.0.0 - Development on Thu Dec 17 02:03:44 2026
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: E:\ORACLE\PRODUCT\26AI\diag\rdbms\free\free\trace\free_ora_18772_TG2_DAILY_SUMMARY.trc
+Trace file version:
+   Version 23.26.4.0.0
+   Build label:    RDBMS_23.26.4.0.0DBRU_WINDOWS.X64_261007.2
+Sort options: exeela  fchela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SQL ID: cm2wfwum7rr2d Plan Hash: 703834205
+
+SELECT TRADE_DAY, BAR_COUNT, DAY_OPEN, DAY_HIGH, DAY_LOW, DAY_CLOSE 
+FROM
+ VW_DAILY_PRICE_SUMMARY
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.02       0.02          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch       47      0.43       0.62          0       1339          0        4672
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       49      0.46       0.65          0       1339          0        4672
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 136     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+      4672       4672       4672  SORT GROUP BY (cr=1339 pr=0 pw=0 time=625310 us starts=1 direct read=0 direct write=0 cost=1783 size=3883439 card=65821)
+     93084      93084      93084   HASH JOIN  (cr=1339 pr=0 pw=0 time=325606 us starts=1 direct read=0 direct write=0 cost=707 size=5491956 card=93084)
+         1          1          1    VIEW  index$_join$_003 (cr=6 pr=0 pw=0 time=1878 us starts=1 direct read=0 direct write=0 cost=2 size=10 card=1)
+         1          1          1     HASH JOIN  (cr=6 pr=0 pw=0 time=1872 us starts=1 direct read=0 direct write=0)
+         1          1          1      INDEX FAST FULL SCAN PK_CURRENCY_PAIR (cr=3 pr=0 pw=0 time=504 us starts=1 direct read=0 direct write=0 cost=1 size=10 card=1)(object id 73564)
+         1          1          1      INDEX FAST FULL SCAN UQ_CURRENCY_PAIR_PAIR_CODE (cr=3 pr=0 pw=0 time=583 us starts=1 direct read=0 direct write=0 cost=1 size=10 card=1)(object id 73565)
+     93084      93084      93084    HASH JOIN  (cr=1333 pr=0 pw=0 time=238793 us starts=1 direct read=0 direct write=0 cost=704 size=4561116 card=93084)
+     93084      93084      93084     TABLE ACCESS FULL PRICE_BAR (cr=329 pr=0 pw=0 time=48278 us starts=1 direct read=0 direct write=0 cost=104 size=1489344 card=93084)
+     93084      93084      93084     TABLE ACCESS FULL BAR_QUOTE (cr=1004 pr=0 pw=0 time=57286 us starts=1 direct read=0 direct write=0 cost=276 size=3071772 card=93084)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  Allocate UGA memory from OS                    41        0.00          0.00
+********************************************************************************
+
+SQL ID: gxtk82us37zdn Plan Hash: 0
+
+DECLARE
+  v_days  PLS_INTEGER := 0;
+  v_bars  PLS_INTEGER := 0;
+BEGIN
+  FOR r_day IN (SELECT trade_day, bar_count, day_open, day_high, day_low, day_close FROM vw_daily_price_summary) LOOP
+    v_days := v_days + 1;
+    v_bars := v_bars + r_day.bar_count;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Transaction 2: ' || v_days || ' days from ' || v_bars || ' price bars');
+END;
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.02       0.00          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.02       0.01          0          0          0           1
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 136  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  Free private memory to OS                       1        0.00          0.00
+  SQL*Net message to client                       1        0.00          0.00
+  SQL*Net message from client                     1        0.00          0.00
+********************************************************************************
+
+SQL ID: cx2rfyncmm50z Plan Hash: 0
+
+DECLARE SqlDevBind1Z_1 VARCHAR2(32767):=:SqlDevBind1ZInit1;  BEGIN BEGIN 
+  DBMS_SESSION.SESSION_TRACE_ENABLE(waits => TRUE, binds => FALSE, plan_stat =
+  > TO_CHAR( SqlDevBind1Z_1)); END; :AUXSQLDBIND1:=SqlDevBind1Z_1;  END;
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        0      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        1      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 136  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       1        0.00          0.00
+  SQL*Net message from client                     1        0.00          0.00
+********************************************************************************
+
+SQL ID: 2zvndx8566h5h Plan Hash: 0
+
+BEGIN DBMS_SESSION.SESSION_TRACE_DISABLE; END;
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 136  
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.00       0.00          0          0          0           0
+Execute      3      0.02       0.00          0          0          0           3
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        5      0.02       0.01          0          0          0           3
+
+Misses in library cache during parse: 1
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       4        0.00          0.00
+  SQL*Net message from client                     4        0.01          0.02
+  Free private memory to OS                       1        0.00          0.00
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse       10      0.06       0.06          0         45          0           0
+Execute     48      0.09       0.09          0          0          0           0
+Fetch      177      0.44       0.65          2       1529          0        4843
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total      235      0.60       0.82          2       1574          0        4843
+
+Misses in library cache during parse: 8
+Misses in library cache during execute: 10
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  Allocate UGA memory from OS                    42        0.00          0.00
+  db file sequential read                         2        0.00          0.00
+  resmgr:cpu quantum                              1        0.01          0.01
+  latch: shared pool                              1        0.00          0.00
+
+    4  user  SQL statements in session.
+   21  internal SQL statements in session.
+   25  SQL statements in session.
+********************************************************************************
+Trace file: E:\ORACLE\PRODUCT\26AI\diag\rdbms\free\free\trace\free_ora_18772_TG2_DAILY_SUMMARY.trc
+Trace file compatibility: 12.2.0.0
+Sort options: exeela  fchela  
+       1  session in tracefile.
+       4  user  SQL statements in trace file.
+      21  internal SQL statements in trace file.
+      25  SQL statements in trace file.
+      25  unique SQL statements in trace file.
+     892  lines in trace file.
+       0  elapsed seconds in trace file.
+
+
