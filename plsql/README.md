@@ -6,35 +6,47 @@
 
 ### 1. Which business problem does each of your procedures and functions solve, and why should that logic live in the database rather than in the application?
 
-**[WRITE YOUR ANSWER]**
+**fn_calc_position_size stops oversized trades, fn_is_market_open stops impossible times,
+pr_open_trade and pr_close_trade keep trades and balances correct, pr_monthly_report gives an
+overview and pr_suspend_risky_accounts stops accounts with heavy losses. In the database, every
+program meets the same rules.**
 
 ### 2. How will your code keep working if the data type or size of a column changes later?
 
-**[WRITE YOUR ANSWER]**
+**Variables and parameters use %TYPE and %ROWTYPE . They take their type from the table, so after a
+change the code only needs to be compiled again, which Oracle does by itself.**
 
 ### 3. Which values in your code might change in the future, and how will you avoid writing them directly into the code?
 
-**[WRITE YOUR ANSWER]**
+**Risk limits are in RISK_RULE , pip and contract size in PAIR_SPEC , holidays in HOLIDAYS . The timeframe
+and the smallest lot are constants in risk_pkg , written once.**
 
 ### 4. Which Oracle errors can each subprogram raise, and how will you turn them into messages a user can understand?
 
-**[WRITE YOUR ANSWER]**
+**Expected errors have our own codes from -20001 to -20040 with a clear sentence, through
+RAISE_APPLICATION_ERROR . Oracle errors such as NO_DATA_FOUND are translated. Unexpected errors
+are raised again, never hidden.**
 
 ### 5. Where should each COMMIT happen: inside the procedure or in the program that calls it? Why?
 
-**[WRITE YOUR ANSWER]**
+**In the program that calls the procedure. Only the caller knows when the whole piece of work is
+finished. The audit log is the one exception, on purpose.**
 
 ### 6. What does each window-function result tell you about your business, and what decision could someone make from it?
 
-**[WRITE YOUR ANSWER]**
+**RANK: which account uses its money best. LAG: months that got worse. Running SUM and MAX: how
+much loss an account had to survive. RATIO_TO_REPORT: how much each strategy is used.
+ROW_NUMBER: the longest losing series, which helps to choose a daily limi**
 
 ### 7. How will you prove that every object you created compiled without errors?
 
-**[WRITE YOUR ANSWER]**
+**SHOW ERRORS after each object says "No errors", and USER_OBJECTS shows the status VALID for all of
+them.**
 
 ### 8. What naming convention will you use for procedures, functions, packages, cursors, exceptions, parameters and variables, and why does a convention matter?
 
-**[WRITE YOUR ANSWER]**
+**fn_ function, pr_ procedure, _pkg package, trg_ trigger, p_ parameter, v_ variable, c_
+constant, e_ exception, cur_ cursor. The reader knows what a name is without searching.**
 
 ## Phase V objects
 
