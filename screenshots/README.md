@@ -68,3 +68,38 @@ Tests run on 16 December 2026 print the PDB name, user and time in the output. E
 | phase5_analytics_3_max_drawdown.png | Running SUM and MAX |
 | phase5_analytics_4_strategy_comparison.png | RANK and RATIO_TO_REPORT |
 | phase5_analytics_5_losing_streak.png | ROW_NUMBER |
+
+## Phase VI
+
+Run on 17 December 2026.
+
+| File | What it shows |
+|---|---|
+| phase6_01_audit_tables_1.png | 13: HOLIDAYS and AUDIT_LOG created |
+| phase6_01_audit_tables_2.png | 13: holidays inserted |
+| phase6_01_audit_tables_3.png | 13: the 15 holidays with their day of the week |
+| phase6_01_audit_tables_4.png | 13: 14 constraints ENABLED and VALIDATED, PDB name |
+| phase6_02_test_calendar.png | Calendar functions: 15 tests passed |
+| phase6_03_day_triggers_1.png | Simple triggers compiled |
+| phase6_03_day_triggers_2.png | Five simple triggers ENABLED |
+| phase6_04_compound_trigger_1.png | Compound trigger, first part |
+| phase6_04_compound_trigger_2.png | Compound trigger, last part, ENABLED |
+| phase6_05_test_triggers_1.png | 29 tests passed, and the message a user sees |
+| phase6_05_test_triggers_2.png | Six triggers ENABLED, and the audit log |
+| phase6_05_test_triggers_3.png | Audit log with allowed and denied attempts, PDB name |
+| phase6_06_roles_and_users_1.png | 14: profile and roles created |
+| phase6_06_roles_and_users_2.png | 14: users created |
+| phase6_06_roles_and_users_3.png | 14: the 17 rights of the two roles |
+| phase6_07_access_employee.png | Access test as TG_EMPLOYEE: 12 tests passed |
+| phase6_07_access_auditor.png | Access test as TG_AUDITOR: 12 tests passed |
+| phase6_08_sql_injection.png | SQL injection: 11 tests passed |
+| phase6_09_audit_queries_1.png | Audit queries 1 and 2: attempts per user and per table |
+| phase6_09_audit_queries_2.png | Audit query 3: which rule refuses the most |
+| phase6_09_audit_queries_3.png | Audit queries 4 and 5: last refusals, use of test dates |
+| phase6_10_phase5_open_close_1.png | Phase V test 02 with the triggers on: 31 passed |
+| phase6_10_phase5_open_close_2.png | Test 02: objects VALID, PDB name |
+| phase6_10_phase5_report_suspend_1.png | Phase V test 03 with the triggers on: 13 passed |
+| phase6_10_phase5_report_suspend_2.png | Test 03: 16 objects VALID, PDB name |
+| phase6_11_trace_1.png | The two traced transactions |
+| phase6_11_trace_2.png | TKPROF commands, PDB name |
+| phase6_12_tkprof.png | TKPROF run for both trace files |

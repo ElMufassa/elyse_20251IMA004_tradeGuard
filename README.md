@@ -9,7 +9,7 @@
 | **Course** | INSY 8311 - Database Development with PL/SQL |
 | **Instructor** | Eric Maniraguha |
 | **University** | Adventist University of Central Africa (AUCA) |
-| **Completed phases** | 0 to V |
+| **Completed phases** | 0 to VI |
 
 ## Problem statement
 Retail forex trading carries a high risk of loss. Hayley and Marsh (2016) studied almost 100,000 retail FX traders and found that most make losses on average, even experienced ones. Moeeni and Tayebi (2018) list failure to manage risk and lack of discipline among the main reasons traders fail. Many individual traders record trades in notebooks or spreadsheets that enforce no rules, so oversized positions, trades without a stop-loss and trading after heavy losses go unnoticed until the account is damaged.
@@ -47,18 +47,18 @@ TradeGuard is an Oracle database with PL/SQL business logic that works as a trad
 | TRADER, TRADING_ACCOUNT | Pseudonymous traders and their accounts |
 | RISK_RULE | Limits of each account: maximum risk per trade and maximum daily loss |
 | STRATEGY, TRADE | Why and how each trade was made, and its result |
-| HOLIDAYS, AUDIT_LOG | Planned for Phase VI |
+| HOLIDAYS, AUDIT_LOG | Public holidays, and one row for every attempt to change trading data |
 
 ## PL/SQL features
 | Feature | Where it is used |
 |---|---|
-| Procedures | `pr_open_trade` and `pr_close_trade` record trades and update the balance; `pr_monthly_report`; `pr_suspend_risky_accounts` |
-| Functions | `fn_calc_position_size`, `fn_calc_pips`, `fn_get_win_rate`, `fn_is_market_open`, `fn_get_account_id` |
+| Procedures | `pr_open_trade` and `pr_close_trade` record trades and update the balance; `pr_monthly_report`; `pr_suspend_risky_accounts`; `pr_list_trades` |
+| Functions | `fn_calc_position_size`, `fn_calc_pips`, `fn_get_win_rate`, `fn_is_market_open`, `fn_get_account_id`, `fn_get_block_reason`, `fn_get_upcoming_holidays` |
 | Cursors | Explicit cursor for the monthly report; BULK COLLECT and FORALL to suspend accounts that reach the daily loss limit |
-| Package | `risk_pkg` groups the risk rules |
+| Packages | `risk_pkg` groups the risk rules; `audit_pkg` checks the day and writes the audit log |
 | Exceptions | Custom errors: no stop-loss, risk too high, daily loss limit reached, market closed |
-| Triggers (Phase VI) | BEFORE INSERT on TRADE blocks trades without a stop-loss or above the risk limit; AFTER INSERT/UPDATE/DELETE writes to AUDIT_LOG |
-| Restriction rule | No new trades while the forex market is closed at the weekend |
+| Triggers | Five simple triggers apply the day rule; one compound trigger on TRADE applies the day rule and the risk rules. All of them write to AUDIT_LOG |
+| Restriction rule | No INSERT, UPDATE or DELETE on trading data from Monday to Friday or on public holidays. A trade must also have a time when the market was really open |
 
 ## Repository structure
 ```
@@ -70,12 +70,14 @@ docs/presentation/      slides
 docs/business_process/  Phase I diagram and explanation (PDF)
 docs/design/            normalization, ERD (picture and draw.io source) and data dictionary
 database/setup/         Phase III scripts: PDB, user, tablespaces
-database/ddl/           scripts 01-04 (Phase IV) and 11 (trading tables, Phase V)
+database/ddl/           scripts 01-04 (Phase IV), 11 (trading tables, Phase V), 13 (audit tables) and 14 (roles and users, Phase VI)
 database/dml/           scripts 05-07 (Phase IV) and 12 (demonstration trades, Phase V)
 database/tests/         Phase IV scripts 08-10: constraint, cascade and validation tests
-plsql/                  Phase V: functions, procedures, package, analytics
-tests/                  Phase V test scripts
-queries/                test queries and execution plan demo
+docs/phase6_report.pdf  Phase VI report
+plsql/                  functions, procedures, packages, analytics (Phase V) and triggers (Phase VI)
+tests/                  test scripts of Phases V and VI
+queries/                test queries, execution plan demo and audit log queries
+trace/                  SQL Trace script and TKPROF output
 screenshots/            evidence for each phase
 innovation/             dashboard documentation and screenshots
 ```
@@ -155,3 +157,22 @@ innovation/             dashboard documentation and screenshots
 - **Screenshots:** [screenshots/](screenshots/) (files starting with `phase5_`)
 
 Before the PL/SQL code, run [11_trading_tables.sql](database/ddl/11_trading_tables.sql) and [12_trading_data.sql](database/dml/12_trading_data.sql). The 403 trades are generated from the real price bars; they are not the trades of real people.
+
+## Phase VI – Triggers, Auditing and Security
+
+**Rule:** nobody can INSERT, UPDATE or DELETE trading data from Monday to Friday or on a public holiday. Every attempt is logged, allowed or denied.
+
+- **Report:** [docs/phase6_report.pdf](docs/phase6_report.pdf), with the answers, the evidence and the feedback
+- **Code and run order:** [plsql/README.md](plsql/README.md#phase-vi-triggers-and-auditing)
+- **Roles and users:** [14_roles_and_users.sql](database/ddl/14_roles_and_users.sql)
+- **Audit log queries:** [audit_log_queries.sql](queries/audit_log_queries.sql)
+- **SQL Trace and TKPROF:** [trace/](trace/)
+- **Screenshots:** [screenshots/](screenshots/) (files starting with `phase6_`)
+
+| Test | Result |
+|---|---|
+| Calendar: weekdays, weekends, holidays, end of month and year | 15 of 15 passed |
+| Triggers and audit log | 29 of 29 passed |
+| Access rights, as the employee and as the auditor | 12 of 12 passed for each |
+| SQL injection | 11 of 11 passed |
+| Phase V tests that change data, run again with the triggers on | 31 of 31 and 13 of 13 passed |

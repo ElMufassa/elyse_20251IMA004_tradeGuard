@@ -1,8 +1,8 @@
-# Phase V: PL/SQL development
+# PL/SQL development (Phases V and VI)
 
 **Student:** MUGISHA Elyse | **ID:** 20251IMA004 | **Group:** I | **Project:** TradeGuard
 
-## Design questions
+## Phase V design questions
 
 ### 1. Which business problem does each of your procedures and functions solve, and why should that logic live in the database rather than in the application?
 
@@ -36,7 +36,7 @@
 
 **[WRITE YOUR ANSWER]**
 
-## What is in this folder
+## Phase V objects
 
 Run the scripts in this order, as `elyse_admin` in the PDB (SQL Developer, F5), after `database/ddl/11_trading_tables.sql` and `database/dml/12_trading_data.sql`.
 
@@ -73,8 +73,11 @@ The five queries in `analytics/` use RANK, LAG, running SUM and MAX, RATIO_TO_RE
 | ORA-20017 | The take-profit is on the wrong side |
 | ORA-20020 to ORA-20023 | The trade does not exist, is already closed, would close before it opened, or the exit price never existed |
 | ORA-20024 | The loss is larger than the balance |
+| ORA-20030 | Change refused: today is a weekday or a public holiday |
+| ORA-20031 | Only the owner may set a test date |
+| ORA-20040 | The sort order of `pr_list_trades` is not allowed |
 
-## Recorded test results (16 December 2026)
+## Phase V test results (16 December 2026)
 
 Each script prints the expected and the actual result of every test, and undoes its changes.
 
@@ -85,3 +88,33 @@ Each script prints the expected and the actual result of every test, and undoes 
 | [03_test_report_suspend.sql](../tests/03_test_report_suspend.sql) | 13 | 13 | 0 | `phase5_test_report_suspend_1.png`, `_2.png` |
 
 **Rollback proof:** part D of `02_test_open_close.sql` makes the second update of `pr_close_trade` fail. The trade is still OPEN afterwards, so the first update was undone too.
+
+## Phase VI: triggers and auditing
+
+Run these after Phase V, as `elyse_admin` (SQL Developer, F5).
+
+| Order | Script | What it creates |
+|---|---|---|
+| 1 | [13_audit_tables.sql](../database/ddl/13_audit_tables.sql) | HOLIDAYS and AUDIT_LOG |
+| 2 | [01_fn_get_block_reason.sql](triggers/01_fn_get_block_reason.sql) | Is this day blocked, and why? |
+| 3 | [02_fn_get_upcoming_holidays.sql](triggers/02_fn_get_upcoming_holidays.sql) | Holidays of the upcoming month |
+| 4 | [03_audit_pkg_spec.sql](triggers/03_audit_pkg_spec.sql), [04_audit_pkg_body.sql](triggers/04_audit_pkg_body.sql) | Day check and audit log, saved with an autonomous transaction |
+| 5 | [01_pr_open_trade.sql](procedures/01_pr_open_trade.sql) | Run again: it now logs refused trades and needs `audit_pkg` |
+| 6 | [05_trg_day_rules.sql](triggers/05_trg_day_rules.sql) | Five simple triggers |
+| 7 | [06_trg_trade_rules.sql](triggers/06_trg_trade_rules.sql) | Compound trigger on TRADE |
+| 8 | [05_pr_list_trades.sql](procedures/05_pr_list_trades.sql) | Sorted list of trades, safe against SQL injection |
+| 9 | [14_roles_and_users.sql](../database/ddl/14_roles_and_users.sql) | Roles and users (asks for two passwords) |
+
+**Test date:** `audit_pkg.set_test_date` lets the owner test a weekend on a weekday. It works only in that session, and each use is logged.
+
+## Phase VI test results (17 December 2026)
+
+| Script | Tests | Passed | Failed | Evidence |
+|---|---|---|---|---|
+| [04_test_calendar.sql](../tests/04_test_calendar.sql) | 15 | 15 | 0 | `phase6_02_test_calendar.png` |
+| [05_test_triggers.sql](../tests/05_test_triggers.sql) | 29 | 29 | 0 | `phase6_05_test_triggers_1.png` to `_3.png` |
+| [06_test_access.sql](../tests/06_test_access.sql), employee | 12 | 12 | 0 | `phase6_07_access_employee.png` |
+| [06_test_access.sql](../tests/06_test_access.sql), auditor | 12 | 12 | 0 | `phase6_07_access_auditor.png` |
+| [07_test_sql_injection.sql](../tests/07_test_sql_injection.sql) | 11 | 11 | 0 | `phase6_08_sql_injection.png` |
+
+Tests 02 and 03 of Phase V were run again with the triggers on: 31 and 13 passed, 0 failed.
