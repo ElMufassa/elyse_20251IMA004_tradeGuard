@@ -185,7 +185,7 @@ Before the PL/SQL code, run [11_trading_tables.sql](database/ddl/11_trading_tabl
 then scripts 11 and 12, the Phase V and VI order in plsql/README.md, and 15_dashboard_views.sql.
 
 **Challenges**
-1. Many tables that are really hard to handle.
-2. In phase V tests couldn't run on weekdays after the triggers were added
+1. There were many tables, and they were hard to handle. We solved it by working in two groups: first the six market tables, then the trading tables.
+2. The Phase V tests could not run on weekdays after the triggers were added. We solved it with a test date, audit_pkg.set_test_date, that only the owner can use and that is logged.
 
-**Future work:** I will work on an application with rules so that trade may have ways to control their loses.
+**Future work:** I will build an application with these rules, so that traders have a way to control their losses.
