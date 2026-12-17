@@ -10,6 +10,7 @@
 -- Parameters: p_lots is IN OUT. Give a size and it is checked. Give NULL and the largest safe size comes back.
 --             p_trade_id is OUT: the number of the new trade.
 -- COMMIT    : not here. The program that calls it decides, so several operations can be one transaction.
+-- Audit     : a refused trade is written in AUDIT_LOG (Phase VI). Run the script again after AUDIT_PKG is created.
 -- Errors    : those of RISK_PKG, and ORA-20006 unknown pair, ORA-20007 unknown strategy, ORA-20017 wrong take-profit
 
 SET ECHO ON
@@ -35,9 +36,15 @@ IS
   v_opened_at        trade.opened_at%TYPE := TRUNC(p_opened_at, 'HH24');   -- start of the hourly bar
   v_quote_side       bar_quote.side%TYPE;
   v_timeframe        timeframe.timeframe_code%TYPE := risk_pkg.c_timeframe;
-  e_missing_value    EXCEPTION;
-  e_check_violated   EXCEPTION;
-  PRAGMA EXCEPTION_INIT(e_check_violated, -2290);   -- gives a name to the Oracle error ORA-02290
+  e_missing_value      EXCEPTION;
+  e_wrong_take_profit  EXCEPTION;
+
+  -- Writes the refusal in the audit log, then stops
+  PROCEDURE refuse (p_error_code IN PLS_INTEGER, p_message IN VARCHAR2) IS
+  BEGIN
+    audit_pkg.log_denied('TRADE', 'INSERT', p_error_code, p_message);
+    RAISE_APPLICATION_ERROR(p_error_code, p_message);
+  END refuse;
 BEGIN
   IF p_pair_code IS NULL OR p_side IS NULL OR p_opened_at IS NULL THEN
     RAISE e_missing_value;
@@ -83,16 +90,25 @@ BEGIN
 
   -- 4. The gatekeeper. If a rule is broken, the procedure stops here and nothing is saved.
   risk_pkg.check_new_trade(v_account_id, v_pair_id, p_side, p_lots, v_opened_at, v_entry_price, p_stop_loss);
+  IF (p_side = 'BUY' AND p_take_profit <= v_entry_price) OR (p_side = 'SELL' AND p_take_profit >= v_entry_price) THEN
+    RAISE e_wrong_take_profit;
+  END IF;
 
+  -- 5. Save it. The trigger TRG_TRADE_RULES checks the day and writes the audit log.
   INSERT INTO trade (account_id, pair_id, strategy_id, side, lots, opened_at, entry_price, stop_loss, take_profit)
   VALUES (v_account_id, v_pair_id, v_strategy_id, p_side, p_lots, v_opened_at, v_entry_price, p_stop_loss, p_take_profit)
   RETURNING trade_id INTO p_trade_id;
 EXCEPTION
   WHEN e_missing_value THEN
-    RAISE_APPLICATION_ERROR(-20003, 'Pair, side and opening time are all required.');
-  WHEN e_check_violated THEN
-    -- everything else was already checked, so only the take-profit can break a CHECK constraint here
-    RAISE_APPLICATION_ERROR(-20017, 'Trade refused: the take-profit must be above the entry for a BUY and below it for a SELL.');
+    refuse(-20003, 'Pair, side and opening time are all required.');
+  WHEN e_wrong_take_profit THEN
+    refuse(-20017, 'Trade refused: the take-profit must be above the entry for a BUY and below it for a SELL.');
+  WHEN OTHERS THEN
+    -- -20001 to -20017 are our own rules. The day rule (-20030) is already logged by the trigger.
+    IF SQLCODE BETWEEN -20017 AND -20001 THEN
+      audit_pkg.log_denied('TRADE', 'INSERT', SQLCODE, SQLERRM);
+    END IF;
+    RAISE;
 END pr_open_trade;
 /
 

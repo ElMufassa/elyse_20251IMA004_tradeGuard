@@ -17,6 +17,9 @@ COLUMN object_name FORMAT A30
 COLUMN pdb_name FORMAT A32
 COLUMN db_user FORMAT A14
 
+-- Since Phase VI, changes are blocked on weekdays. The test uses a Saturday, so it works on every day.
+EXEC audit_pkg.set_test_date(DATE '2026-12-19')
+
 DECLARE
   c_day    CONSTANT DATE := DATE '2020-04-29';
   v_pair   trade.pair_id%TYPE;
@@ -104,7 +107,10 @@ BEGIN
 END;
 /
 
--- Every object of Phase V must be VALID: 5 functions, 4 procedures, 1 package (specification and body)
+-- Back to the real date
+EXEC audit_pkg.set_test_date(NULL)
+
+-- Every object must be VALID: 7 functions, 5 procedures, 2 packages (each with a specification and a body)
 SELECT object_type, object_name, status FROM user_objects
  WHERE object_type IN ('FUNCTION', 'PROCEDURE', 'PACKAGE', 'PACKAGE BODY') ORDER BY object_type, object_name;
 

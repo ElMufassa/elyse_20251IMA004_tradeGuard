@@ -17,6 +17,9 @@ COLUMN object_name FORMAT A26
 COLUMN pdb_name FORMAT A32
 COLUMN db_user FORMAT A14
 
+-- Since Phase VI, changes are blocked on weekdays. The test uses a Saturday, so it works on every day.
+EXEC audit_pkg.set_test_date(DATE '2026-12-19')
+
 DECLARE
   c_noon         CONSTANT DATE := TO_DATE('2020-04-29 12:00', 'YYYY-MM-DD HH24:MI');   -- Wednesday, ASK 1.08433, BID 1.08420
   c_two          CONSTANT DATE := TO_DATE('2020-04-29 14:00', 'YYYY-MM-DD HH24:MI');   -- BID 1.08636, ASK 1.08648
@@ -143,6 +146,9 @@ EXCEPTION
     ROLLBACK;
 END;
 /
+
+-- Back to the real date
+EXEC audit_pkg.set_test_date(NULL)
 
 -- Everything must be VALID
 SELECT object_name, object_type, status FROM user_objects
