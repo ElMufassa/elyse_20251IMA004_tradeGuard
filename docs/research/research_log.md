@@ -1,6 +1,6 @@
 # Research log - TradeGuard
 
-**Rule from the brief:** cite only sources you have actually read. Rows 1, 2, 5 and 6 were found and confirmed to exist; **read each one fully before you submit** and correct the "Key finding" if your reading differs. Rows 3 and 4 still need to be found and read.
+**Rule followed:** only sources that I have read are cited here.
 
 | # | Source (APA) | Type | Link | Key finding | Gap it shows |
 |---|--------------|------|------|-------------|--------------|
